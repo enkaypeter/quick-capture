@@ -211,6 +211,9 @@ class CaseService:
     def get_cases_needing_review(self) -> list[Case]:
         return self.case_repo.get_needing_review()
 
+    def search_cases_needing_review(self, query: str) -> list[Case]:
+        return self.case_repo.search_needing_review(query)
+
     def get_key_worker_choices(self) -> list[User]:
         return User.query.order_by(User.first_name.asc(), User.id.asc()).all()
 

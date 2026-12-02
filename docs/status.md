@@ -18,7 +18,8 @@ Cases are visible to the team by default. A case also stores the worker who crea
 
 ### Search On The Dashboard
 
-Users can search active cases from the dashboard.
+Users can search active cases from the dashboard. The `Active cases` and
+`Cases to review` pages have the same search box, limited to their own list.
 
 Search includes:
 

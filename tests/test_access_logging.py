@@ -130,6 +130,29 @@ def test_searching_is_recorded_without_storing_the_search_term(client):
     assert "Jane" not in (entry.resource or "")
 
 
+def test_searching_the_list_pages_is_recorded_without_the_term(client):
+    """Repeat searches inside the dedupe window collapse, so check each page alone."""
+    register(client, "worker@example.org")
+
+    for path in ("/cases", "/cases/review"):
+        AccessLog.query.delete()
+        db.session.commit()
+
+        client.get(f"{path}?q=Jane%20Doe")
+
+        entry = AccessLog.query.filter_by(action=AccessAction.SEARCHED).one()
+        assert entry.resource is None
+
+
+def test_loading_a_list_page_without_a_search_is_not_recorded_as_a_search(client):
+    register(client, "worker@example.org")
+
+    client.get("/cases")
+    client.get("/cases/review")
+
+    assert AccessLog.query.filter_by(action=AccessAction.SEARCHED).count() == 0
+
+
 def test_viewing_the_audit_trail_is_itself_recorded(client):
     register(client, "worker@example.org")
     case = create_case()

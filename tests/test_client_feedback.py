@@ -101,6 +101,65 @@ def test_cases_to_review_lists_cases_with_unchecked_transcripts(client):
     assert "All Fine" not in page
 
 
+def test_list_pages_have_a_search_box(client):
+    register(client, "worker@example.org")
+
+    for path in ("/cases", "/cases/review"):
+        assert 'name="q"' in client.get(path).get_data(as_text=True)
+
+
+def test_active_cases_search_narrows_the_list(client):
+    register(client, "worker@example.org")
+    post_new_case(client, full_name="Findable Person")
+    post_new_case(client, full_name="Someone Else")
+
+    page = client.get("/cases?q=Findable").get_data(as_text=True)
+
+    assert "Findable Person" in page
+    assert "Someone Else" not in page
+
+
+def test_active_cases_search_reuses_the_existing_fields(client):
+    register(client, "worker@example.org")
+    post_new_case(client, full_name="Phone Match", phone_number="07700900123")
+    post_new_case(client, full_name="Other")
+
+    page = client.get("/cases?q=900123").get_data(as_text=True)
+
+    assert "Phone Match" in page
+    assert "Other" not in page
+
+
+def test_active_cases_search_with_no_match_says_so(client):
+    register(client, "worker@example.org")
+    post_new_case(client, full_name="Findable Person")
+
+    page = client.get("/cases?q=zzzz").get_data(as_text=True)
+
+    assert "No cases match that search." in page
+    assert "Findable Person" not in page
+
+
+def test_review_search_only_searches_cases_to_review(client):
+    register(client, "worker@example.org")
+    post_new_case(client, full_name="Sam Review", voice_transcript="spoke about housing")
+    post_new_case(client, full_name="Sam Fine")
+    post_new_case(client, full_name="Pat Review", voice_transcript="spoke about food")
+
+    page = client.get("/cases/review?q=Sam").get_data(as_text=True)
+
+    assert "Sam Review" in page
+    assert "Sam Fine" not in page
+    assert "Pat Review" not in page
+
+
+def test_blank_search_shows_the_full_list(client):
+    register(client, "worker@example.org")
+    post_new_case(client, full_name="Listed Person")
+
+    assert b"Listed Person" in client.get("/cases?q=%20").data
+
+
 # --- create form -----------------------------------------------------------
 
 

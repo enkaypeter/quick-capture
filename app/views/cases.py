@@ -94,11 +94,18 @@ def list_cases():
 @login_required
 def active_cases():
     """Every active case."""
+    query = request.args.get("q", "").strip()
+    if query:
+        _record_access(AccessAction.SEARCHED)
+        cases = case_service.search_cases(query)
+    else:
+        cases = case_service.get_cases_for_user(current_user.id)
     return render_template(
         "cases/case_list.html",
         heading="Active cases",
         blurb="Everyone currently on the team's books.",
-        cases=case_service.get_cases_for_user(current_user.id),
+        cases=cases,
+        query=query,
         empty="No active cases yet.",
     )
 
@@ -107,11 +114,18 @@ def active_cases():
 @login_required
 def review_cases():
     """Cases holding transcribed notes that still need a human check."""
+    query = request.args.get("q", "").strip()
+    if query:
+        _record_access(AccessAction.SEARCHED)
+        cases = case_service.search_cases_needing_review(query)
+    else:
+        cases = case_service.get_cases_needing_review()
     return render_template(
         "cases/case_list.html",
         heading="Cases to review",
         blurb="These cases have a voice-note transcript nobody has checked yet.",
-        cases=case_service.get_cases_needing_review(),
+        cases=cases,
+        query=query,
         empty="Nothing to review right now.",
     )
 

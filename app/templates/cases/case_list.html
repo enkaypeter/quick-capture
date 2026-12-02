@@ -9,7 +9,25 @@
     </a>
     <h1 class="text-2xl font-bold">{{ heading }}</h1>
     <p class="text-sm text-gray-500 mt-1">{{ blurb }}</p>
+    <form method="GET" class="mt-4">
+        <label for="case-search" class="sr-only">Search {{ heading|lower }}</label>
+        <input
+            id="case-search"
+            name="q"
+            type="search"
+            value="{{ query or '' }}"
+            placeholder="Search name, ID, phone, location, description..."
+            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+        />
+    </form>
 </div>
+
+{% if query %}
+<div class="flex items-center justify-between mb-3">
+    <h2 class="text-sm font-semibold text-gray-900">{{ cases|length }} result{{ '' if cases|length == 1 else 's' }} for &ldquo;{{ query }}&rdquo;</h2>
+    <a href="{{ request.path }}" class="text-sm text-brand-600 hover:underline">Clear search</a>
+</div>
+{% endif %}
 
 {% if cases %}
 <div class="space-y-3">
@@ -18,6 +36,6 @@
     {% endfor %}
 </div>
 {% else %}
-<p class="text-center py-12 text-sm text-gray-500">{{ empty }}</p>
+<p class="text-center py-12 text-sm text-gray-500">{{ 'No cases match that search.' if query else empty }}</p>
 {% endif %}
 {% endblock %}

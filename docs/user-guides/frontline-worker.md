@@ -58,6 +58,8 @@ optional for workers and required for admins.
 
 Case lists show the project, key worker and risk rating.
 
+`Active cases` and `Cases to review` have their own search box. It searches the same things as the one on `Home`, but only within that list.
+
 ## Create A New Case
 
 1. Select `New Case`.

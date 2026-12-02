@@ -30,26 +30,40 @@ class CaseRepository(BaseRepository[Case]):
             Case.notes.any(CaseNote.needs_review.is_(True)),
         ).order_by(Case.updated_at.desc()).all()
 
+    @staticmethod
+    def _matches(term: str):
+        """The searchable fields, shared by every searchable list."""
+        return or_(
+            Case.identifier.ilike(term),
+            Case.full_name.ilike(term),
+            Case.phone_number.ilike(term),
+            Case.location_w3w.ilike(term),
+            Case.date_of_birth.ilike(term),
+            Case.gender.ilike(term),
+            Case.ethnicity.ilike(term),
+            Case.location_address.ilike(term),
+            Case.physical_description.ilike(term),
+            Case.other_contact.ilike(term),
+            Case.current_situation.ilike(term),
+        )
+
     def search_active(self, query: str) -> list[Case]:
-        term = f"%{query.strip()}%"
         if not query.strip():
             return self.get_active()
 
         return Case.query.filter(
             Case.archived_at.is_(None),
-            or_(
-                Case.identifier.ilike(term),
-                Case.full_name.ilike(term),
-                Case.phone_number.ilike(term),
-                Case.location_w3w.ilike(term),
-                Case.date_of_birth.ilike(term),
-                Case.gender.ilike(term),
-                Case.ethnicity.ilike(term),
-                Case.location_address.ilike(term),
-                Case.physical_description.ilike(term),
-                Case.other_contact.ilike(term),
-                Case.current_situation.ilike(term),
-            ),
+            self._matches(f"%{query.strip()}%"),
+        ).order_by(Case.updated_at.desc()).all()
+
+    def search_needing_review(self, query: str) -> list[Case]:
+        if not query.strip():
+            return self.get_needing_review()
+
+        return Case.query.filter(
+            Case.archived_at.is_(None),
+            Case.notes.any(CaseNote.needs_review.is_(True)),
+            self._matches(f"%{query.strip()}%"),
         ).order_by(Case.updated_at.desc()).all()
 
     def get_by_category(self, category: str) -> list[Case]:

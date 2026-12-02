@@ -395,6 +395,7 @@ class CaseService:
         location_w3w: Optional[str] = None,
         location_lat: Optional[float] = None,
         location_lng: Optional[float] = None,
+        draft: bool = False,
     ) -> Tuple[Optional[CaseInteraction], Optional[str]]:
         tag_types = tag_types or []
         valid_tags = [t for t in tag_types if t in InteractionTagType.CHOICES]
@@ -411,6 +412,7 @@ class CaseService:
             location_w3w=(location_w3w or "").strip() or None,
             location_lat=location_lat,
             location_lng=location_lng,
+            draft=draft,
         )
         db.session.add(interaction)
         db.session.flush()
@@ -438,6 +440,18 @@ class CaseService:
         return CaseInteraction.query.filter_by(case_id=case_id).order_by(
             CaseInteraction.occurred_at.desc()
         ).all()
+
+    def edit_interaction_note(
+        self,
+        case_id: int,
+        interaction_id: int,
+        note_content: str,
+        outcome: str,
+    ) -> None:
+        CaseInteraction.query.filter_by(case_id=case_id, id=interaction_id).update(
+            {"note_content": note_content, "outcome": outcome}
+        )
+        db.session.commit()
 
     def add_follow_up_task(
         self,

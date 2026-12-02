@@ -55,6 +55,7 @@ class CaseInteraction(db.Model):
     location_lat = db.Column(db.Float, nullable=True)
     location_lng = db.Column(db.Float, nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), default=func.now())
+    draft = db.Column(db.Boolean, default=False)
 
     worker = db.relationship("User", lazy="select")
     tags = db.relationship(

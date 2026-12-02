@@ -146,9 +146,9 @@ Status meanings:
 
 1. Create an invite code.
 2. Send the code to the user.
-3. Ask the user to open `Sign Up`.
+3. Ask the user to open `Create account`.
 4. Ask them to enter their email, first name, invite code and password.
-5. Ask them to select `Sign Up`.
+5. Ask them to select `Create account`.
 
 The user is logged in after sign-up.
 

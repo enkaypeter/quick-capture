@@ -347,3 +347,36 @@ def test_reports_count_by_project(client):
 
     assert "Project" in page
     assert "Case status" not in page
+
+
+# --- landing page (SOTS-16) ------------------------------------------------
+
+
+def test_landing_page_says_create_account_and_sign_in(client):
+    page = client.get("/").get_data(as_text=True)
+
+    assert "Create account" in page
+    assert "Sign in" in page
+    assert "invite code" in page
+    assert "Get Started" not in page
+    assert "Login" not in page
+    assert "Sign Up" not in page
+
+
+def test_landing_page_has_one_short_line_instead_of_feature_tiles(client):
+    page = client.get("/").get_data(as_text=True)
+
+    assert "Voice-First Capture" not in page
+    assert "One-Tap Location" not in page
+    assert "Simple Case Notes" not in page
+    assert "straight from your phone" in page
+
+
+def test_sign_in_and_create_account_pages_use_the_same_words(client):
+    sign_in = client.get("/login").get_data(as_text=True)
+    create = client.get("/sign-up").get_data(as_text=True)
+
+    assert ">Sign in</h1>" in sign_in
+    assert "Login" not in sign_in
+    assert ">Create account</h1>" in create
+    assert "Sign Up" not in create

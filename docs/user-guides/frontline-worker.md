@@ -5,13 +5,16 @@ Use this guide when you need to add or update case records.
 > **Do not record real people in this app yet.** The charity has a few steps to
 > complete first. Practise with the demo cases until you are told otherwise.
 
-## Log In
+## Sign In
 
 1. Open the app.
-2. Select `Login`.
+2. Select `Sign in`.
 3. Enter your email address.
 4. Enter your password.
-5. Select `Login`.
+5. Select `Sign in`.
+
+If you do not have an account yet, ask an admin for an invite code, then
+select `Create account`.
 
 For local demo use:
 
@@ -31,7 +34,7 @@ admin to unlock it. Your password has not changed.
 
 ## You Will Be Signed Out After 30 Minutes
 
-If you do not use the app for 30 minutes, it signs you out. Just log in again.
+If you do not use the app for 30 minutes, it signs you out. Just sign in again.
 
 This exists because these records are read on phones that get left in vans and
 put down in doorways.

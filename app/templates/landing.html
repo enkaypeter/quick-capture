@@ -37,11 +37,11 @@
                 {% if is_authenticated %}
                 <a href="/dashboard" class="rounded-lg bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Open App</a>
                 {% else %}
-                <!-- Desktop: Login + Sign Up -->
-                <a href="/login" class="hidden sm:inline-block text-white/80 hover:text-white text-sm font-medium">Login</a>
-                <a href="/sign-up" class="hidden sm:inline-block rounded-lg bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Sign Up</a>
-                <!-- Mobile: single Get Started -->
-                <a href="/sign-up" class="sm:hidden rounded-lg bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Get Started</a>
+                <!-- Desktop: Sign in + Create account -->
+                <a href="/login" class="hidden sm:inline-block text-white/80 hover:text-white text-sm font-medium">Sign in</a>
+                <a href="/sign-up" class="hidden sm:inline-block rounded-lg bg-white/10 border border-white/20 px-4 py-1.5 text-sm font-medium text-white hover:bg-white/20 transition-colors">Create account</a>
+                <!-- Mobile: Sign in only; Create account is the first button in the hero -->
+                <a href="/login" class="sm:hidden rounded-lg bg-white/10 border border-white/20 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 transition-colors">Sign in</a>
                 {% endif %}
             </div>
         </div>
@@ -59,53 +59,34 @@
                 Capture interactions with people in need — quickly, on the go, with minimal friction. 
                 Record voice notes, capture locations, and build case histories from the street.
             </p>
-            <div class="mt-10 flex items-center justify-center gap-4">
+            <div class="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-xs sm:max-w-none mx-auto">
                 {% if is_authenticated %}
-                <a href="/dashboard" class="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 shadow-lg shadow-brand-600/25 transition-colors">
+                <a href="/dashboard" class="rounded-lg bg-brand-600 px-6 py-3 text-base sm:text-sm font-semibold text-white hover:bg-brand-700 shadow-lg shadow-brand-600/25 transition-colors">
                     Open App
                 </a>
                 {% else %}
-                <a href="/sign-up" class="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 shadow-lg shadow-brand-600/25 transition-colors">
-                    Get Started
+                <a href="/sign-up" class="rounded-lg bg-brand-600 px-6 py-3.5 sm:py-3 text-base sm:text-sm font-semibold text-white hover:bg-brand-700 shadow-lg shadow-brand-600/25 transition-colors">
+                    Create account
                 </a>
-                <a href="/login" class="rounded-lg bg-white/10 border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors">
-                    Login
+                <a href="/login" class="rounded-lg bg-white/10 border border-white/20 px-6 py-3.5 sm:py-3 text-base sm:text-sm font-semibold text-white hover:bg-white/20 transition-colors">
+                    Sign in
                 </a>
                 {% endif %}
             </div>
+            {% if not is_authenticated %}
+            <p class="mt-4 text-sm text-gray-400">To create an account you need an invite code from an admin.</p>
+            {% endif %}
         </div>
     </section>
 
-    <!-- Features -->
-    <section class="py-20 bg-gray-50">
-        <div class="mx-auto max-w-5xl px-6">
-            <h2 class="text-2xl font-bold text-gray-900 text-center mb-12">Built for the street, not the office</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
-                <!-- Voice Notes -->
-                <div class="text-center">
-                    <div class="mx-auto w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mb-4">
-                        <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"/></svg>
-                    </div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-2">Voice-First Capture</h3>
-                    <p class="text-sm text-gray-600 leading-relaxed">Record a quick voice note and get an instant transcription. No typing needed when you're on the move.</p>
-                </div>
-                <!-- Location -->
-                <div class="text-center">
-                    <div class="mx-auto w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center mb-4">
-                        <svg class="w-6 h-6 text-brand-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
-                    </div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-2">One-Tap Location</h3>
-                    <p class="text-sm text-gray-600 leading-relaxed">Share your GPS location and automatically convert it to a What3Words address. Know exactly where each interaction happened.</p>
-                </div>
-                <!-- Case Management -->
-                <div class="text-center">
-                    <div class="mx-auto w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4">
-                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    </div>
-                    <h3 class="text-base font-semibold text-gray-900 mb-2">Simple Case Notes</h3>
-                    <p class="text-sm text-gray-600 leading-relaxed">Build case histories with rich notes. Categorise interactions from non-caseload through to full client relationships.</p>
-                </div>
+    <!-- What it does -->
+    <section class="py-12 bg-gray-50">
+        <div class="mx-auto max-w-2xl px-6 flex items-center justify-center gap-4 text-left">
+            <div class="shrink-0 w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center">
+                <!-- Phone: the app is made to be used on a phone, out on the street -->
+                <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             </div>
+            <p class="text-base text-gray-700">Record case notes by voice and keep each person&rsquo;s support in one place, straight from your phone.</p>
         </div>
     </section>
 

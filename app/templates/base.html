@@ -54,8 +54,8 @@
                     <a href="{{ url_for('auth.logout') }}" class="text-gray-300 hover:text-white text-sm">Logout</a>
                     <span class="text-sm text-gray-400">{{ current_user.first_name }}</span>
                     {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="text-gray-300 hover:text-white text-sm">Login</a>
-                    <a href="{{ url_for('auth.sign_up') }}" class="text-gray-300 hover:text-white text-sm">Sign Up</a>
+                    <a href="{{ url_for('auth.login') }}" class="text-gray-300 hover:text-white text-sm">Sign in</a>
+                    <a href="{{ url_for('auth.sign_up') }}" class="text-gray-300 hover:text-white text-sm">Create account</a>
                     {% endif %}
                 </div>
 
@@ -89,8 +89,8 @@
                 <a href="{{ url_for('auth.mfa_status') }}" class="block text-gray-300 hover:text-white text-sm py-2">Security</a>
                 <a href="{{ url_for('auth.logout') }}" class="block text-gray-300 hover:text-white text-sm py-2">Logout</a>
                 {% else %}
-                <a href="{{ url_for('auth.login') }}" class="block text-gray-300 hover:text-white text-sm py-2">Login</a>
-                <a href="{{ url_for('auth.sign_up') }}" class="block text-gray-300 hover:text-white text-sm py-2">Sign Up</a>
+                <a href="{{ url_for('auth.login') }}" class="block text-gray-300 hover:text-white text-sm py-2">Sign in</a>
+                <a href="{{ url_for('auth.sign_up') }}" class="block text-gray-300 hover:text-white text-sm py-2">Create account</a>
                 {% endif %}
             </div>
         </div>

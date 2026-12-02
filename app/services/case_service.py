@@ -202,8 +202,10 @@ class CaseService:
 
         return case, None
 
-    def get_cases_for_user(self, user_id: int) -> list[Case]:
-        return self.case_repo.get_active()
+    def get_cases_for_user(
+        self, user_id: int, key_worker_id: Optional[int] = None
+    ) -> list[Case]:
+        return self.case_repo.get_active(key_worker_id)
 
     def search_cases(self, query: str) -> list[Case]:
         return self.case_repo.search_active(query)

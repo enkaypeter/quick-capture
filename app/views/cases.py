@@ -93,13 +93,20 @@ def list_cases():
 @cases_bp.route("/cases")
 @login_required
 def active_cases():
-    """Every active case."""
+    """Every active case, optionally narrowed to one key worker's."""
+    key_workers = case_service.get_key_worker_choices()
+    key_worker_id = request.args.get("key_worker", type=int)
+    # A stale or mistyped bookmark shows everyone, matching the dropdown.
+    if key_worker_id not in [worker.id for worker in key_workers]:
+        key_worker_id = None
     return render_template(
         "cases/case_list.html",
         heading="Active cases",
         blurb="Everyone currently on the team's books.",
-        cases=case_service.get_cases_for_user(current_user.id),
-        empty="No active cases yet.",
+        cases=case_service.get_cases_for_user(current_user.id, key_worker_id),
+        empty="No active cases for this key worker." if key_worker_id else "No active cases yet.",
+        key_workers=key_workers,
+        key_worker_id=key_worker_id,
     )
 
 

@@ -18,10 +18,11 @@ class CaseRepository(BaseRepository[Case]):
             Case.created_at.desc()
         ).all()
 
-    def get_active(self) -> list[Case]:
-        return Case.query.filter(Case.archived_at.is_(None)).order_by(
-            Case.updated_at.desc()
-        ).all()
+    def get_active(self, key_worker_id: Optional[int] = None) -> list[Case]:
+        query = Case.query.filter(Case.archived_at.is_(None))
+        if key_worker_id is not None:
+            query = query.filter(Case.assigned_user_id == key_worker_id)
+        return query.order_by(Case.updated_at.desc()).all()
 
     def get_needing_review(self) -> list[Case]:
         """Active cases holding at least one transcribed note nobody has checked."""

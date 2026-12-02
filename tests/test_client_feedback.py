@@ -73,6 +73,28 @@ def test_active_cases_page_lists_every_case(client):
     assert b"Listed Person" in client.get("/cases").data
 
 
+def test_active_cases_can_be_filtered_by_key_worker(client):
+    register(client, "one@example.org", first_name="One")
+    post_new_case(client, full_name="First Client")
+    client.get("/logout")
+    register(client, "two@example.org", first_name="Two")
+    post_new_case(client, full_name="Second Client")
+    one = User.query.filter_by(email="one@example.org").one()
+
+    filtered = client.get(f"/cases?key_worker={one.id}").get_data(as_text=True)
+
+    assert "First Client" in filtered
+    assert "Second Client" not in filtered
+    assert f'<option value="{one.id}" selected>' in filtered
+
+    # Anyone is the default, and the fallback for values that match no worker.
+    for url in ["/cases", "/cases?key_worker=", "/cases?key_worker=abc", "/cases?key_worker=9999"]:
+        page = client.get(url).get_data(as_text=True)
+        assert "First Client" in page, url
+        assert "Second Client" in page, url
+        assert " selected>" not in page, url
+
+
 def test_follow_up_actions_page_lists_open_follow_ups(client):
     register(client, "worker@example.org")
     post_new_case(client)

@@ -58,6 +58,8 @@ optional for workers and required for admins.
 
 Case lists show the project, key worker and risk rating.
 
+To see one colleague's clients, open `Active cases`, choose them under `Key worker` and select `Filter`. Choose `Anyone` to see everyone again. You can bookmark the filtered page.
+
 ## Create A New Case
 
 1. Select `New Case`.

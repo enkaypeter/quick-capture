@@ -238,7 +238,10 @@ def test_case_detail_leads_with_personal_details_then_support_provided(client):
     assert "Quick Capture" not in page
     assert "QQ123456C" in page
     assert 'name="ethnicity"' in page
-    assert "Mental health" not in page
+    # The mental health notes field was removed. "Mental health" can still
+    # appear as an outcome option (SOTS-19).
+    assert 'name="mental_health_notes"' not in page
+    assert "Mental health notes" not in page
     assert "Follow-ups" in page
     assert "Follow up on" in page
     assert "Case status" not in page

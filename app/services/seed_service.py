@@ -10,7 +10,13 @@ from app.extensions import db
 from app.models.audit_log import AuditAction, AuditLog
 from app.models.case import Case, ConsentStatus, RiskRating
 from app.models.case_attachment import AttachmentKind, CaseAttachment
-from app.models.case_interaction import CaseInteraction, InteractionTag, InteractionTagType
+from app.models.case_interaction import (
+    CaseInteraction,
+    InteractionOutcome,
+    InteractionOutcomeType,
+    InteractionTag,
+    InteractionTagType,
+)
 from app.models.case_note import CaseNote, NoteSource
 from app.models.follow_up_task import FollowUpStatus, FollowUpTask
 from app.models.user import User
@@ -52,13 +58,13 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 28,
                 "note": "<p>Introduced service and completed welfare check.</p>",
-                "outcome": "Accepted information about breakfast provision.",
+                "outcome_notes": "Accepted information about breakfast provision.",
                 "tags": [InteractionTagType.WELFARE_CHECK, InteractionTagType.SIGNPOSTED],
             },
             {
                 "days_ago": 10,
                 "note": "<p>Bought coffee and discussed temporary accommodation options.</p>",
-                "outcome": "Open to housing conversation.",
+                "outcome_notes": "Open to housing conversation.",
                 "tags": [InteractionTagType.FOOD_DRINK, InteractionTagType.HOUSING_SUPPORT],
             },
         ],
@@ -101,13 +107,13 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 31,
                 "note": "<p>Supported with GP registration paperwork.</p>",
-                "outcome": "GP registration submitted.",
+                "outcome_notes": "GP registration submitted.",
                 "tags": [InteractionTagType.GP_SUPPORT],
             },
             {
                 "days_ago": 5,
                 "note": "<p>Reviewed benefit correspondence and next appointment.</p>",
-                "outcome": "Benefit evidence list agreed.",
+                "outcome_notes": "Benefit evidence list agreed.",
                 "tags": [InteractionTagType.BENEFITS_SUPPORT],
             },
         ],
@@ -143,7 +149,7 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 3,
                 "note": "<p>Welfare check completed. Person declined further support.</p>",
-                "outcome": "Information left, no further details shared.",
+                "outcome_notes": "Information left, no further details shared.",
                 "tags": [InteractionTagType.WELFARE_CHECK, InteractionTagType.SLEEPING_BAG],
             },
         ],
@@ -177,14 +183,15 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 14,
                 "note": "<p>Discussed prescription collection and appointment reminder.</p>",
-                "outcome": "Agreed appointment time.",
+                "outcome_notes": "Agreed appointment time.",
                 "tags": [InteractionTagType.GP_SUPPORT, InteractionTagType.MEDICATION_CHECK],
             },
             {
                 "days_ago": 2,
                 "note": "<p>Taxi booked for clinic appointment.</p>",
-                "outcome": "Transport arranged.",
+                "outcome_notes": "Transport arranged.",
                 "tags": [InteractionTagType.TAXI_BOOKED],
+                "outcomes": [InteractionOutcomeType.APPOINTMENT_ATTENDED_PHYSICAL_HEALTH],
             },
         ],
         "follow_ups": [
@@ -218,13 +225,13 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 20,
                 "note": "<p>Reviewed housing application evidence.</p>",
-                "outcome": "Two missing documents identified.",
+                "outcome_notes": "Two missing documents identified.",
                 "tags": [InteractionTagType.HOUSING_SUPPORT],
             },
             {
                 "days_ago": 8,
                 "note": "<p>Completed follow-up call with housing contact.</p>",
-                "outcome": "Application moved to review.",
+                "outcome_notes": "Application moved to review.",
                 "tags": [InteractionTagType.HOUSING_SUPPORT, InteractionTagType.OTHER],
             },
         ],
@@ -260,7 +267,7 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 7,
                 "note": "<p>Provided signposting and food information.</p>",
-                "outcome": "May return next week.",
+                "outcome_notes": "May return next week.",
                 "tags": [InteractionTagType.SIGNPOSTED, InteractionTagType.FOOD_DRINK],
             },
         ],
@@ -292,13 +299,14 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 9,
                 "note": "<p>Completed welfare check and escalated safeguarding note.</p>",
-                "outcome": "Team lead informed.",
+                "outcome_notes": "Team lead informed.",
                 "tags": [InteractionTagType.WELFARE_CHECK, InteractionTagType.OTHER],
+                "outcomes": [InteractionOutcomeType.SAFEGUARDING_INVOLVEMENT],
             },
             {
                 "days_ago": 1,
                 "note": "<p>Medication check and food provided.</p>",
-                "outcome": "Accepted follow-up tomorrow.",
+                "outcome_notes": "Accepted follow-up tomorrow.",
                 "tags": [InteractionTagType.MEDICATION_CHECK, InteractionTagType.FOOD_DRINK],
             },
         ],
@@ -337,7 +345,7 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 30,
                 "note": "<p>Checked tenancy paperwork and benefit status.</p>",
-                "outcome": "No urgent actions.",
+                "outcome_notes": "No urgent actions.",
                 "tags": [InteractionTagType.BENEFITS_SUPPORT, InteractionTagType.HOUSING_SUPPORT],
             },
         ],
@@ -368,7 +376,7 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 5,
                 "note": "<p>Provided sandwich and sleeping bag.</p>",
-                "outcome": "No contact details shared.",
+                "outcome_notes": "No contact details shared.",
                 "tags": [InteractionTagType.FOOD_DRINK, InteractionTagType.SLEEPING_BAG],
             },
         ],
@@ -401,14 +409,15 @@ DEMO_CASE_DEFINITIONS = [
             {
                 "days_ago": 12,
                 "note": "<p>Discussed support plan and next practical steps.</p>",
-                "outcome": "Agreed to bring letters next time.",
+                "outcome_notes": "Agreed to bring letters next time.",
                 "tags": [InteractionTagType.SIGNPOSTED, InteractionTagType.BENEFITS_SUPPORT],
             },
             {
                 "days_ago": 4,
                 "note": "<p>Taxi booked to attend accommodation meeting.</p>",
-                "outcome": "Meeting attended.",
+                "outcome_notes": "Meeting attended.",
                 "tags": [InteractionTagType.TAXI_BOOKED, InteractionTagType.HOUSING_SUPPORT],
+                "outcomes": [InteractionOutcomeType.APPOINTMENT_ATTENDED_HOUSING],
             },
         ],
         "follow_ups": [
@@ -563,7 +572,7 @@ def _create_demo_case(user: User, case_data: dict) -> None:
             user_id=user.id,
             occurred_at=occurred_at,
             note_content=interaction_data.get("note"),
-            outcome=interaction_data.get("outcome"),
+            outcome_notes=interaction_data.get("outcome_notes"),
             location_w3w=interaction_data.get("location_w3w") or case.location_w3w,
             created_at=occurred_at,
         )
@@ -576,6 +585,16 @@ def _create_demo_case(user: User, case_data: dict) -> None:
                     interaction_id=interaction.id,
                     tag_type=tag_type,
                     label=InteractionTagType.LABELS[tag_type],
+                    created_at=occurred_at,
+                )
+            )
+
+        for outcome_type in interaction_data.get("outcomes", []):
+            db.session.add(
+                InteractionOutcome(
+                    interaction_id=interaction.id,
+                    outcome_type=outcome_type,
+                    label=InteractionOutcomeType.LABELS[outcome_type],
                     created_at=occurred_at,
                 )
             )

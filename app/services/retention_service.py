@@ -30,7 +30,7 @@ from app.models.audit_log import AuditLog
 from app.models.case import Case
 from app.models.case_action import CaseAction
 from app.models.case_attachment import CaseAttachment
-from app.models.case_interaction import CaseInteraction, InteractionTag
+from app.models.case_interaction import CaseInteraction, InteractionOutcome, InteractionTag
 from app.models.case_note import CaseNote
 from app.models.erasure_log import ErasureLog
 from app.models.follow_up_task import FollowUpTask
@@ -155,8 +155,8 @@ class RetentionService:
     def _delete_case_records(self, case_id: int) -> int:
         """Delete the case row and everything that references it.
 
-        Interaction tags are removed before their parent interactions because
-        they have no cascade of their own.
+        Interaction tags and outcomes are removed before their parent
+        interactions because the bulk delete below skips ORM cascades.
         """
         deleted = 0
 
@@ -167,11 +167,12 @@ class RetentionService:
             .all()
         ]
         if interaction_ids:
-            deleted += (
-                InteractionTag.query.filter(
-                    InteractionTag.interaction_id.in_(interaction_ids)
-                ).delete(synchronize_session=False)
-            )
+            for child in (InteractionTag, InteractionOutcome):
+                deleted += (
+                    child.query.filter(
+                        child.interaction_id.in_(interaction_ids)
+                    ).delete(synchronize_session=False)
+                )
 
         for model in (
             CaseNote,

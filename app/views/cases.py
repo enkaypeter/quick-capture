@@ -11,7 +11,7 @@ from app.models.case import (
     RiskRating,
 )
 from app.models.case_attachment import AttachmentKind
-from app.models.case_interaction import InteractionTagType
+from app.models.case_interaction import InteractionOutcomeType, InteractionTagType
 from app.services.access_log_service import AccessAction, AccessLogService
 from app.services.case_service import CaseService
 from app.services.retention_service import REASON_ERASURE_REQUEST, RetentionService
@@ -247,6 +247,9 @@ def view_case(case_id):
         interactions=interactions,
         follow_ups=follow_ups,
         tag_labels=InteractionTagType.LABELS,
+        outcome_labels=InteractionOutcomeType.LABELS,
+        appointment_outcomes=InteractionOutcomeType.APPOINTMENT_ATTENDED_CHOICES,
+        other_outcomes=InteractionOutcomeType.OTHER_CHOICES,
     )
 
 
@@ -558,7 +561,8 @@ def add_interaction(case_id):
 
     tag_types = request.form.getlist("tags")
     note_content = request.form.get("interaction_note", "").strip()
-    outcome = request.form.get("outcome", "").strip()
+    outcome_types = request.form.getlist("outcomes")
+    outcome_notes = request.form.get("outcome_notes", "").strip()
     location_w3w = request.form.get("interaction_location_w3w", "").strip()
     lat_str = request.form.get("interaction_location_lat", "").strip()
     lng_str = request.form.get("interaction_location_lng", "").strip()
@@ -577,7 +581,8 @@ def add_interaction(case_id):
         user_id=current_user.id,
         note_content=note_content,
         tag_types=tag_types,
-        outcome=outcome or None,
+        outcome_types=outcome_types,
+        outcome_notes=outcome_notes or None,
         location_w3w=location_w3w or None,
         location_lat=location_lat,
         location_lng=location_lng,
@@ -708,7 +713,7 @@ def reports_export():
 
     output = StringIO()
     writer = csv.writer(output)
-    writer.writerow(["case_identifier", "case_name", "interaction_date", "worker", "tags", "outcome", "risk_rating", "current_situation"])
+    writer.writerow(["case_identifier", "case_name", "interaction_date", "worker", "tags", "outcomes", "outcome_notes", "risk_rating", "current_situation"])
 
     from app.models.case_interaction import CaseInteraction
 
@@ -723,7 +728,8 @@ def reports_export():
             interaction.occurred_at.isoformat() if interaction.occurred_at else "",
             interaction.worker.first_name if interaction.worker else "",
             "; ".join(tag.label for tag in interaction.tags),
-            interaction.outcome or "",
+            "; ".join(outcome.label for outcome in interaction.outcomes),
+            interaction.outcome_notes or "",
             case.risk_rating or "unknown",
             case.current_situation or "",
         ])

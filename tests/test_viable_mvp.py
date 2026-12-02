@@ -317,7 +317,7 @@ def test_quick_interaction_tags_drive_reports(client):
             "csrf_token": token,
             "tags": ["welfare_check", "food_drink"],
             "interaction_note": "Bought coffee and checked welfare",
-            "outcome": "Settled",
+            "outcome_notes": "Settled",
         },
         follow_redirects=True,
     )

@@ -16,7 +16,13 @@ from app.models.case import (
     RiskRating,
 )
 from app.models.case_attachment import AttachmentKind, CaseAttachment
-from app.models.case_interaction import CaseInteraction, InteractionTag, InteractionTagType
+from app.models.case_interaction import (
+    CaseInteraction,
+    InteractionOutcome,
+    InteractionOutcomeType,
+    InteractionTag,
+    InteractionTagType,
+)
 from app.models.case_note import CaseNote, NoteSource
 from app.models.follow_up_task import FollowUpStatus, FollowUpTask
 from app.models.user import User
@@ -391,23 +397,34 @@ class CaseService:
         user_id: int,
         note_content: Optional[str] = None,
         tag_types: Optional[list[str]] = None,
-        outcome: Optional[str] = None,
+        outcome_types: Optional[list[str]] = None,
+        outcome_notes: Optional[str] = None,
         location_w3w: Optional[str] = None,
         location_lat: Optional[float] = None,
         location_lng: Optional[float] = None,
     ) -> Tuple[Optional[CaseInteraction], Optional[str]]:
         tag_types = tag_types or []
         valid_tags = [t for t in tag_types if t in InteractionTagType.CHOICES]
+        # Unknown codes are dropped and duplicates collapse to one, keeping order.
+        valid_outcomes = list(dict.fromkeys(
+            o for o in (outcome_types or []) if o in InteractionOutcomeType.CHOICES
+        ))
         clean_note = sanitize_html(note_content or "")
+        clean_outcome_notes = (outcome_notes or "").strip() or None
 
-        if not valid_tags and not self._has_meaningful_content(clean_note) and not outcome:
+        if (
+            not valid_tags
+            and not valid_outcomes
+            and not self._has_meaningful_content(clean_note)
+            and not clean_outcome_notes
+        ):
             return None, "Add a note, quick tag, or outcome before saving the interaction."
 
         interaction = CaseInteraction(
             case_id=case_id,
             user_id=user_id,
             note_content=clean_note or None,
-            outcome=(outcome or "").strip() or None,
+            outcome_notes=clean_outcome_notes,
             location_w3w=(location_w3w or "").strip() or None,
             location_lat=location_lat,
             location_lng=location_lng,
@@ -424,13 +441,25 @@ class CaseService:
                 )
             )
 
+        for outcome_type in valid_outcomes:
+            db.session.add(
+                InteractionOutcome(
+                    interaction_id=interaction.id,
+                    outcome_type=outcome_type,
+                    label=InteractionOutcomeType.LABELS[outcome_type],
+                )
+            )
+
         db.session.commit()
 
         self.audit_service.log_create(
             case_id=case_id,
             user_id=user_id,
             field_name=f"interaction:{interaction.id}",
-            new_value=f"Added interaction ({len(valid_tags)} tags)",
+            new_value=(
+                f"Added interaction ({len(valid_tags)} tags, "
+                f"{len(valid_outcomes)} outcomes)"
+            ),
         )
         return interaction, None
 
@@ -579,7 +608,43 @@ class CaseService:
             "risk_counts": risk_counts,
             "situation_counts": situation_counts,
             "tag_counts": tag_counts,
+            "outcome_counts": self.outcome_counts(),
         }
+
+    def outcome_counts(self) -> list[dict]:
+        """Count each outcome on active cases.
+
+        "people" counts each person (case) once per outcome, however many
+        times it was recorded. "times" counts every recording. Housing moves
+        are not here: they come from housing history (SOTS-10).
+        """
+        active = (
+            db.session.query(InteractionOutcome, CaseInteraction.case_id)
+            .join(CaseInteraction, InteractionOutcome.interaction_id == CaseInteraction.id)
+            .join(Case, CaseInteraction.case_id == Case.id)
+            .filter(Case.archived_at.is_(None))
+        )
+
+        cases_by_type: dict[str, set] = {}
+        times_by_type: dict[str, int] = {}
+        for outcome, case_id in active.all():
+            cases_by_type.setdefault(outcome.outcome_type, set()).add(case_id)
+            times_by_type[outcome.outcome_type] = times_by_type.get(outcome.outcome_type, 0) + 1
+
+        def row(label, types):
+            people = set().union(*(cases_by_type.get(t, set()) for t in types))
+            return {
+                "label": label,
+                "people": len(people),
+                "times": sum(times_by_type.get(t, 0) for t in types),
+            }
+
+        rows = [
+            row("Appointment attended (any)", InteractionOutcomeType.APPOINTMENT_ATTENDED_CHOICES)
+        ]
+        for code in InteractionOutcomeType.CHOICES:
+            rows.append(row(InteractionOutcomeType.LABELS[code], [code]))
+        return rows
 
     def mark_note_reviewed(self, note_id: int, user_id: Optional[int] = None) -> Optional[CaseNote]:
         """Mark a transcribed note as reviewed."""

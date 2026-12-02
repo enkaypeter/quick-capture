@@ -101,7 +101,7 @@ Use this after you meet or support someone.
 2. Open `Support Provided`.
 3. Tick any tags that apply.
 4. Add an interaction note.
-5. Add an outcome if there is one.
+5. If there was an outcome, open `Outcome`, tick what happened, and add outcome notes if needed. Housing moves go under the current situation instead.
 6. Add a location or document if needed.
 7. Select `Save interaction`.
 

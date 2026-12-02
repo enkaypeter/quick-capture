@@ -35,6 +35,8 @@ def run_migrations():
         _encrypt_sensitive_case_fields,
         _add_outreach_fields_to_cases,
         _add_kind_to_case_attachments,
+        _create_interaction_outcomes_table,
+        _rename_outcome_to_outcome_notes,
     ]
 
     for migration in migrations:
@@ -477,4 +479,49 @@ def _add_kind_to_case_attachments():
     db.session.execute(
         db.text("ALTER TABLE case_attachments ADD COLUMN kind VARCHAR(30)")
     )
+    db.session.commit()
+
+
+def _create_interaction_outcomes_table():
+    """Migration: Create interaction_outcomes table (SOTS-19)."""
+    if _table_exists("interaction_outcomes"):
+        return
+
+    logger.info("Applying migration: create interaction_outcomes table")
+    db.session.execute(db.text("""
+        CREATE TABLE interaction_outcomes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            interaction_id INTEGER NOT NULL,
+            outcome_type VARCHAR(50) NOT NULL,
+            label VARCHAR(200) NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (interaction_id) REFERENCES case_interactions(id),
+            CONSTRAINT uq_interaction_outcome UNIQUE (interaction_id, outcome_type)
+        )
+    """))
+    db.session.execute(db.text(
+        "CREATE INDEX ix_interaction_outcomes_interaction_id "
+        "ON interaction_outcomes (interaction_id)"
+    ))
+    db.session.execute(db.text(
+        "CREATE INDEX ix_interaction_outcomes_outcome_type "
+        "ON interaction_outcomes (outcome_type)"
+    ))
+    db.session.commit()
+
+
+def _rename_outcome_to_outcome_notes():
+    """Migration: Rename case_interactions.outcome to outcome_notes (SOTS-19).
+
+    The free text is kept as it is. Only the column name changes.
+    """
+    if _column_exists("case_interactions", "outcome_notes"):
+        return
+    if not _column_exists("case_interactions", "outcome"):
+        return
+
+    logger.info("Applying migration: rename case_interactions.outcome to outcome_notes")
+    db.session.execute(db.text(
+        "ALTER TABLE case_interactions RENAME COLUMN outcome TO outcome_notes"
+    ))
     db.session.commit()

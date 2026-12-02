@@ -143,6 +143,7 @@ erDiagram
     CASE ||--o{ CASE_NOTE : has
     CASE ||--o{ CASE_ACTION : has
     CASE ||--o{ CASE_INTERACTION : has
+    CASE_INTERACTION ||--o{ INTERACTION_OUTCOME : records
     CASE ||--o{ FOLLOW_UP_TASK : has
     CASE ||--o{ CASE_ATTACHMENT : has
     CASE ||--o{ AUDIT_LOG : tracked_by
@@ -206,10 +207,17 @@ erDiagram
         int id PK
         datetime occurred_at
         text note_content
-        string outcome
+        string outcome_notes
         string location_w3w
         int case_id FK
         int user_id FK
+    }
+
+    INTERACTION_OUTCOME {
+        int id PK
+        string outcome_type
+        string label
+        int interaction_id FK
     }
 
     FOLLOW_UP_TASK {

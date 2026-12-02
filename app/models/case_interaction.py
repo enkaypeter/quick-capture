@@ -5,6 +5,42 @@ from app.extensions import db
 
 class InteractionTagType:
     WELFARE_CHECK = "welfare_check"
+    HOME_VISIT = "home_visit"
+    HOTEL_VISIT = "hotel_visit"
+    FOOD_DRINK = "food_drink"
+    WELFARE_ITEM_GIVEN = "welfare_item_given"
+    INITIAL_ASSESSMENT_COMPLETED = "initial_assessment_completed"
+    SIGNPOSTED = "signposted"
+    REFERRAL_FORM_COMPLETED = "referral_form_completed"
+    OTHER = "other"
+    
+    
+    CHOICES = [
+        WELFARE_CHECK,
+        HOME_VISIT,
+        HOTEL_VISIT,
+        FOOD_DRINK,
+        WELFARE_ITEM_GIVEN,
+        INITIAL_ASSESSMENT_COMPLETED,
+        SIGNPOSTED,
+        REFERRAL_FORM_COMPLETED,
+        OTHER
+    ]
+    
+    LABELS = {
+        WELFARE_CHECK: "Welfare check",
+        HOME_VISIT: "Home visit",
+        HOTEL_VISIT: "Hotel visit",
+        FOOD_DRINK: "Food/drink provided",
+        WELFARE_ITEM_GIVEN: "Welfare item given (taxi, bedding, sleeping bag)",
+        INITIAL_ASSESSMENT_COMPLETED: "Initial assessment completed",
+        SIGNPOSTED: "Signposted",
+        REFERRAL_FORM_COMPLETED: "Referral form completed",
+        OTHER: "Other",
+    }
+
+class LegacyInteractionTagType:
+    WELFARE_CHECK = "welfare_check"
     FOOD_DRINK = "food_drink"
     SLEEPING_BAG = "sleeping_bag"
     TAXI_BOOKED = "taxi_booked"
@@ -41,6 +77,8 @@ class InteractionTagType:
         OTHER: "Other",
     }
 
+ALL_TAG_CHOICES = set(InteractionTagType.CHOICES + LegacyInteractionTagType.CHOICES)
+ALL_TAG_LABELS = {**InteractionTagType.LABELS, **LegacyInteractionTagType.LABELS}
 
 class CaseInteraction(db.Model):
     __tablename__ = "case_interactions"

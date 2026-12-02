@@ -10,7 +10,13 @@ from app.extensions import db
 from app.models.audit_log import AuditAction, AuditLog
 from app.models.case import Case, ConsentStatus, RiskRating
 from app.models.case_attachment import AttachmentKind, CaseAttachment
-from app.models.case_interaction import CaseInteraction, InteractionTag, InteractionTagType
+from app.models.case_interaction import (
+    ALL_TAG_LABELS,
+    CaseInteraction,
+    InteractionTag,
+    InteractionTagType,
+    LegacyInteractionTagType,
+)
 from app.models.case_note import CaseNote, NoteSource
 from app.models.follow_up_task import FollowUpStatus, FollowUpTask
 from app.models.user import User
@@ -59,7 +65,7 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 10,
                 "note": "<p>Bought coffee and discussed temporary accommodation options.</p>",
                 "outcome": "Open to housing conversation.",
-                "tags": [InteractionTagType.FOOD_DRINK, InteractionTagType.HOUSING_SUPPORT],
+                "tags": [InteractionTagType.FOOD_DRINK, InteractionTagType.REFERRAL_FORM_COMPLETED],
             },
         ],
         "follow_ups": [
@@ -102,13 +108,13 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 31,
                 "note": "<p>Supported with GP registration paperwork.</p>",
                 "outcome": "GP registration submitted.",
-                "tags": [InteractionTagType.GP_SUPPORT],
+                "tags": [LegacyInteractionTagType.GP_SUPPORT],
             },
             {
                 "days_ago": 5,
                 "note": "<p>Reviewed benefit correspondence and next appointment.</p>",
                 "outcome": "Benefit evidence list agreed.",
-                "tags": [InteractionTagType.BENEFITS_SUPPORT],
+                "tags": [LegacyInteractionTagType.BENEFITS_SUPPORT],
             },
         ],
         "follow_ups": [
@@ -144,7 +150,7 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 3,
                 "note": "<p>Welfare check completed. Person declined further support.</p>",
                 "outcome": "Information left, no further details shared.",
-                "tags": [InteractionTagType.WELFARE_CHECK, InteractionTagType.SLEEPING_BAG],
+                "tags": [InteractionTagType.WELFARE_CHECK, InteractionTagType.WELFARE_ITEM_GIVEN],
             },
         ],
         "follow_ups": [
@@ -178,13 +184,13 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 14,
                 "note": "<p>Discussed prescription collection and appointment reminder.</p>",
                 "outcome": "Agreed appointment time.",
-                "tags": [InteractionTagType.GP_SUPPORT, InteractionTagType.MEDICATION_CHECK],
+                "tags": [LegacyInteractionTagType.GP_SUPPORT, LegacyInteractionTagType.MEDICATION_CHECK],
             },
             {
                 "days_ago": 2,
                 "note": "<p>Taxi booked for clinic appointment.</p>",
                 "outcome": "Transport arranged.",
-                "tags": [InteractionTagType.TAXI_BOOKED],
+                "tags": [InteractionTagType.WELFARE_ITEM_GIVEN],
             },
         ],
         "follow_ups": [
@@ -219,13 +225,13 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 20,
                 "note": "<p>Reviewed housing application evidence.</p>",
                 "outcome": "Two missing documents identified.",
-                "tags": [InteractionTagType.HOUSING_SUPPORT],
+                "tags": [LegacyInteractionTagType.HOUSING_SUPPORT],
             },
             {
                 "days_ago": 8,
                 "note": "<p>Completed follow-up call with housing contact.</p>",
                 "outcome": "Application moved to review.",
-                "tags": [InteractionTagType.HOUSING_SUPPORT, InteractionTagType.OTHER],
+                "tags": [LegacyInteractionTagType.HOUSING_SUPPORT, LegacyInteractionTagType.OTHER],
             },
         ],
         "follow_ups": [
@@ -261,7 +267,7 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 7,
                 "note": "<p>Provided signposting and food information.</p>",
                 "outcome": "May return next week.",
-                "tags": [InteractionTagType.SIGNPOSTED, InteractionTagType.FOOD_DRINK],
+                "tags": [LegacyInteractionTagType.SIGNPOSTED, LegacyInteractionTagType.FOOD_DRINK],
             },
         ],
         "follow_ups": [],
@@ -293,13 +299,13 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 9,
                 "note": "<p>Completed welfare check and escalated safeguarding note.</p>",
                 "outcome": "Team lead informed.",
-                "tags": [InteractionTagType.WELFARE_CHECK, InteractionTagType.OTHER],
+                "tags": [LegacyInteractionTagType.WELFARE_CHECK, LegacyInteractionTagType.OTHER],
             },
             {
                 "days_ago": 1,
                 "note": "<p>Medication check and food provided.</p>",
                 "outcome": "Accepted follow-up tomorrow.",
-                "tags": [InteractionTagType.MEDICATION_CHECK, InteractionTagType.FOOD_DRINK],
+                "tags": [LegacyInteractionTagType.MEDICATION_CHECK, LegacyInteractionTagType.FOOD_DRINK],
             },
         ],
         "follow_ups": [
@@ -338,7 +344,7 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 30,
                 "note": "<p>Checked tenancy paperwork and benefit status.</p>",
                 "outcome": "No urgent actions.",
-                "tags": [InteractionTagType.BENEFITS_SUPPORT, InteractionTagType.HOUSING_SUPPORT],
+                "tags": [LegacyInteractionTagType.BENEFITS_SUPPORT, LegacyInteractionTagType.HOUSING_SUPPORT],
             },
         ],
         "follow_ups": [
@@ -369,7 +375,7 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 5,
                 "note": "<p>Provided sandwich and sleeping bag.</p>",
                 "outcome": "No contact details shared.",
-                "tags": [InteractionTagType.FOOD_DRINK, InteractionTagType.SLEEPING_BAG],
+                "tags": [LegacyInteractionTagType.FOOD_DRINK, LegacyInteractionTagType.SLEEPING_BAG],
             },
         ],
         "follow_ups": [
@@ -402,13 +408,13 @@ DEMO_CASE_DEFINITIONS = [
                 "days_ago": 12,
                 "note": "<p>Discussed support plan and next practical steps.</p>",
                 "outcome": "Agreed to bring letters next time.",
-                "tags": [InteractionTagType.SIGNPOSTED, InteractionTagType.BENEFITS_SUPPORT],
+                "tags": [LegacyInteractionTagType.SIGNPOSTED, LegacyInteractionTagType.BENEFITS_SUPPORT],
             },
             {
                 "days_ago": 4,
                 "note": "<p>Taxi booked to attend accommodation meeting.</p>",
                 "outcome": "Meeting attended.",
-                "tags": [InteractionTagType.TAXI_BOOKED, InteractionTagType.HOUSING_SUPPORT],
+                "tags": [LegacyInteractionTagType.TAXI_BOOKED, LegacyInteractionTagType.HOUSING_SUPPORT],
             },
         ],
         "follow_ups": [
@@ -575,7 +581,7 @@ def _create_demo_case(user: User, case_data: dict) -> None:
                 InteractionTag(
                     interaction_id=interaction.id,
                     tag_type=tag_type,
-                    label=InteractionTagType.LABELS[tag_type],
+                    label=ALL_TAG_LABELS[tag_type],
                     created_at=occurred_at,
                 )
             )

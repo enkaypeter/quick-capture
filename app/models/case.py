@@ -57,6 +57,23 @@ ETHNICITY_CHOICES = [
 ]
 
 
+class CurrentSituation:
+    ROUGH_SLEEPING = "rough_sleeping"
+    TEMPORARY_ACCOMMODATION = "temporary_accommodation"
+    HOTEL = "hotel"
+    HOUSED = "housed"
+    UNKNOWN = "unknown"
+
+    CHOICES = [ROUGH_SLEEPING, TEMPORARY_ACCOMMODATION, HOTEL, HOUSED, UNKNOWN]
+    LABELS = {
+        ROUGH_SLEEPING: "Rough sleeping",
+        TEMPORARY_ACCOMMODATION: "Temporary accommodation",
+        HOTEL: "Hotel",
+        HOUSED: "Housed",
+        UNKNOWN: "Unknown",
+    }
+
+
 class Case(db.Model):
     __tablename__ = "cases"
 
@@ -157,6 +174,10 @@ class Case(db.Model):
         lazy="dynamic",
         cascade="all, delete-orphan",
     )
+
+    @property
+    def current_situation_label(self):
+        return CurrentSituation.LABELS.get(self.current_situation, self.current_situation)
 
     def __repr__(self):
         return f"<Case {self.identifier}>"

@@ -12,6 +12,7 @@ from app.models.case import (
     Case,
     CaseCategory,
     ConsentStatus,
+    CurrentSituation,
     Project,
     RiskRating,
 )
@@ -96,6 +97,7 @@ class CaseService:
             risk_rating=risk_rating,
             project=project,
             ethnicity=ethnicity,
+            current_situation=current_situation,
         )
         if error:
             return None, error
@@ -253,6 +255,7 @@ class CaseService:
             risk_rating=risk_rating or None,
             project=project or None,
             ethnicity=ethnicity or None,
+            current_situation=current_situation or None,
         )
         if error:
             return None, error
@@ -570,7 +573,8 @@ class CaseService:
             project_counts[project_label] = project_counts.get(project_label, 0) + 1
             risk_counts[case.risk_rating] = risk_counts.get(case.risk_rating, 0) + 1
             if case.current_situation:
-                situation_counts[case.current_situation] = situation_counts.get(case.current_situation, 0) + 1
+                situation_label = CurrentSituation.LABELS.get(case.current_situation, case.current_situation)
+                situation_counts[situation_label] = situation_counts.get(situation_label, 0) + 1
 
         return {
             "total_cases": len(cases),
@@ -793,6 +797,7 @@ class CaseService:
         risk_rating: Optional[str] = None,
         project: Optional[str] = None,
         ethnicity: Optional[str] = None,
+        current_situation: Optional[str] = None,
     ) -> Optional[str]:
         if consent_status and consent_status not in ConsentStatus.CHOICES:
             return "Choose a consent status from the list."
@@ -802,6 +807,8 @@ class CaseService:
             return "Choose a project from the list."
         if ethnicity and ethnicity not in ETHNICITY_CHOICES:
             return "Choose an ethnicity from the list."
+        if current_situation and current_situation not in CurrentSituation.CHOICES:
+            return "Choose a current housing situation from the list."
         return None
 
     def _resolve_key_worker(self, key_worker_id) -> Tuple[Optional[int], Optional[str]]:

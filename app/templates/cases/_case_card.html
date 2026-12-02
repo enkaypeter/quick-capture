@@ -22,7 +22,7 @@
                 {{ case.identifier }}
                 {% if case.location_w3w %} &middot; {{ case.location_w3w }}{% endif %}
                 {% if case.assigned_worker %} &middot; Key worker: {{ case.assigned_worker.first_name }}{% endif %}
-                {% if case.current_situation %} &middot; {{ case.current_situation|replace('_', ' ') }}{% endif %}
+                {% if case.current_situation %} &middot; {{ case.current_situation_label }}{% endif %}
             </p>
         </div>
         <span class="text-xs text-gray-400 whitespace-nowrap ml-3">

@@ -167,14 +167,12 @@
                     <p class="mt-1 text-xs text-gray-500">For example a photo of a signed consent form. PNG or JPEG.</p>
                 </div>
                 <div>
-                    <label for="current_situation" class="block text-sm font-medium text-gray-700 mb-1">Current situation</label>
+                    <label for="current_situation" class="block text-sm font-medium text-gray-700 mb-1">Current housing situation</label>
                     <select id="current_situation" name="current_situation" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="">Not recorded</option>
-                        <option value="rough_sleeping">Rough sleeping</option>
-                        <option value="temporary_accommodation">Temporary accommodation</option>
-                        <option value="hotel">Hotel</option>
-                        <option value="housed">Housed</option>
-                        <option value="unknown">Unknown</option>
+                        {% for value, label in situation_options.items() %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
                     </select>
                 </div>
             </div>

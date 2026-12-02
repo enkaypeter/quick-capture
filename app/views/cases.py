@@ -7,6 +7,7 @@ from flask_login import login_required, current_user
 from app.models.case import (
     ETHNICITY_CHOICES,
     ConsentStatus,
+    CurrentSituation,
     Project,
     RiskRating,
 )
@@ -49,6 +50,7 @@ def _case_form_options():
         "consent_options": ConsentStatus.LABELS,
         "risk_options": RiskRating.LABELS,
         "key_workers": case_service.get_key_worker_choices(),
+        "situation_options": CurrentSituation.LABELS,
     }
 
 
@@ -708,7 +710,7 @@ def reports_export():
 
     output = StringIO()
     writer = csv.writer(output)
-    writer.writerow(["case_identifier", "case_name", "interaction_date", "worker", "tags", "outcome", "risk_rating", "current_situation"])
+    writer.writerow(["case_identifier", "case_name", "interaction_date", "worker", "tags", "outcome", "risk_rating", "current_housing_situation"])
 
     from app.models.case_interaction import CaseInteraction
 

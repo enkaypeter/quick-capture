@@ -75,7 +75,7 @@ Useful details include:
 3. Choose the `Project`: `Core`, `Settled` or `EU`.
 4. The `Allocated key worker` starts as you. Change it from the list if the case is going to someone else.
 5. Open `Personal details` for date of birth, gender, ethnicity, description, other contact details (for example an email or a family member's phone number) and National Insurance number.
-6. Open `Consent & risk` for consent, risk rating, risk notes, an optional image, and current situation.
+6. Open `Consent & risk` for consent, risk rating, risk notes, an optional image, and current housing situation.
 7. Open `Case notes` if you want to add a note. It is optional and stays hidden until you open it.
 8. Select `Create Case`.
 
@@ -163,12 +163,12 @@ Allowed file types include PDF, Word, text and common image files.
 
 Use short, clear notes. Do not repeat sensitive details unless the team needs them.
 
-## Update Reporting Fields
+## Update Current Housing Situation
 
 1. Open the case.
-2. Open `Reporting Fields`.
-3. Pick the current situation.
-4. Select `Save reporting fields`.
+2. Open `Current housing situation`.
+3. Pick the current housing situation.
+4. Select `Save current housing situation`.
 
 ## Add A Legacy Note
 

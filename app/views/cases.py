@@ -14,6 +14,7 @@ from app.models.case_attachment import AttachmentKind
 from app.models.case_interaction import InteractionTagType
 from app.services.access_log_service import AccessAction, AccessLogService
 from app.services.case_service import CaseService
+from app.services.report_range import PRESET_LABELS, parse_report_range
 from app.services.retention_service import REASON_ERASURE_REQUEST, RetentionService
 from app.views import cases_bp
 from app.views.auth import admin_required
@@ -696,12 +697,31 @@ def download_attachment(attachment_id):
 @cases_bp.route("/reports")
 @login_required
 def reports():
-    return render_template("cases/reports.html", summary=case_service.reporting_summary())
+    range_error = None
+    try:
+        report_range = parse_report_range(request.args)
+    except ValueError as exc:
+        range_error = str(exc)
+        report_range = parse_report_range({})
+    return render_template(
+        "cases/reports.html",
+        summary=case_service.reporting_summary(report_range),
+        report_range=report_range,
+        range_error=range_error,
+        presets=PRESET_LABELS,
+        requested_from=request.args.get("from", ""),
+        requested_to=request.args.get("to", ""),
+    )
 
 
 @cases_bp.route("/reports/export.csv")
 @login_required
 def reports_export():
+    try:
+        report_range = parse_report_range(request.args)
+    except ValueError as exc:
+        return Response(str(exc), status=400, mimetype="text/plain")
+
     # An export lifts every active case out of the system in one file, which
     # makes it the single most sensitive read in the app.
     _record_access(AccessAction.EXPORTED_REPORT)
@@ -712,7 +732,11 @@ def reports_export():
 
     from app.models.case_interaction import CaseInteraction
 
-    interactions = CaseInteraction.query.order_by(CaseInteraction.occurred_at.desc()).all()
+    interactions = (
+        case_service.interactions_in_range(report_range)
+        .order_by(CaseInteraction.occurred_at.desc())
+        .all()
+    )
     for interaction in interactions:
         case = interaction.case
         if case.archived_at:
@@ -731,7 +755,7 @@ def reports_export():
     return Response(
         output.getvalue(),
         mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=sots-report.csv"},
+        headers={"Content-Disposition": f"attachment; filename={report_range.csv_filename}"},
     )
 
 

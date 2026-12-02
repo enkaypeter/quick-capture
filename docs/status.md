@@ -110,7 +110,7 @@ Users can upload documents to a case. Demo cases include sample text files.
 
 ### Reports
 
-The reports page shows simple counts from active cases and interaction tags. Users can export a CSV file.
+The reports page shows simple counts from active cases and interaction tags. Users can pick a date range (this month, last month, last 12 months, all time, or custom dates). The range limits interaction and tag counts and the CSV export. Users can export a CSV file.
 
 ### Soft Delete
 

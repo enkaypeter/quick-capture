@@ -206,9 +206,12 @@ The retention period is set by the charity. Check
 ## View Reports
 
 1. Select `Reports`.
-2. Read the case and interaction counts.
-3. Use the quick tag counts to see common support work.
-4. Select `Export CSV` if you need a spreadsheet file.
+2. Choose the dates to report on: `This month`, `Last month`, `Last 12 months` or `All time`. For other dates, enter a `From` and `To` date and select `Apply dates`.
+3. Read the case and interaction counts.
+4. Use the quick tag counts to see common support work.
+5. Select `Export CSV` if you need a spreadsheet file. The file only contains the dates you chose, and the dates are in the file name.
+
+The dates limit the interaction count, the quick tag counts and the CSV. The project, risk and situation counts always show active cases as they are today.
 
 The report uses active cases and interaction tags.
 

@@ -555,12 +555,29 @@ class CaseService:
             CaseAttachment.created_at.desc()
         ).all()
 
-    def reporting_summary(self) -> dict:
+    @staticmethod
+    def interactions_in_range(report_range=None):
+        """Interaction query limited to a ReportRange (None means all time)."""
+        query = CaseInteraction.query
+        if report_range is not None and report_range.start is not None:
+            query = query.filter(
+                CaseInteraction.occurred_at >= report_range.start,
+                CaseInteraction.occurred_at < report_range.end,
+            )
+        return query
+
+    def reporting_summary(self, report_range=None) -> dict:
+        """Counts for the reports page.
+
+        The date range limits interactions and quick tags. Project, risk and
+        situation counts describe active cases as they are today.
+        """
         cases = self.case_repo.get_active()
-        interactions = CaseInteraction.query.all()
+        interactions = self.interactions_in_range(report_range).all()
         tag_counts = {}
-        for tag in InteractionTag.query.all():
-            tag_counts[tag.label] = tag_counts.get(tag.label, 0) + 1
+        for interaction in interactions:
+            for tag in interaction.tags:
+                tag_counts[tag.label] = tag_counts.get(tag.label, 0) + 1
 
         project_counts = {}
         risk_counts = {}

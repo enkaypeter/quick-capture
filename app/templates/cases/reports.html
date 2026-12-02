@@ -4,11 +4,46 @@
 <div class="mx-auto max-w-3xl">
     <div class="flex items-center justify-between gap-3 mb-6">
         <div>
-            <h1 class="text-2xl font-bold">Reports</h1>
+            <h1 class="text-2xl font-bold">Reports <span class="block text-base font-medium text-gray-600 sm:inline sm:ml-1">{% if report_range.date_from %}{{ report_range.description }}{% else %}{{ report_range.label }}{% endif %}</span></h1>
             <p class="text-sm text-gray-500 mt-1">Structured counts from active cases and interactions.</p>
         </div>
-        <a href="{{ url_for('cases.reports_export') }}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Export CSV</a>
+        <a href="{{ url_for('cases.reports_export', **report_range.query) }}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 whitespace-nowrap">Export CSV</a>
     </div>
+
+    <section class="rounded-lg border border-gray-200 bg-white p-4 mb-6" aria-label="Date range">
+        <p class="text-sm text-gray-500">Showing</p>
+        <p class="text-base font-semibold text-gray-900">{{ report_range.label }}</p>
+        <p class="text-sm text-gray-500">{{ report_range.description }}</p>
+
+        {% if range_error %}
+        <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ range_error }} Showing all time instead.</p>
+        {% endif %}
+
+        <div class="mt-3 flex flex-wrap gap-2">
+            {% for key, label in presets.items() %}
+            <a href="{{ url_for('cases.reports', range=key) }}"
+               class="rounded-full border px-3 py-1.5 text-sm {% if report_range.key == key %}border-brand-600 bg-brand-600 text-white{% else %}border-gray-300 text-gray-700 hover:bg-gray-50{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <form method="get" action="{{ url_for('cases.reports') }}" class="mt-4 grid grid-cols-2 gap-3 sm:flex sm:items-end">
+            <div>
+                <label for="report-from" class="block text-sm text-gray-600">From</label>
+                <input id="report-from" name="from" type="date" required
+                       value="{{ report_range.date_from.isoformat() if report_range.key == 'custom' else requested_from }}"
+                       class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label for="report-to" class="block text-sm text-gray-600">To</label>
+                <input id="report-to" name="to" type="date" required
+                       value="{{ report_range.date_to.isoformat() if report_range.key == 'custom' else requested_to }}"
+                       class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            </div>
+            <button type="submit" class="col-span-2 rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 sm:col-span-1">Apply dates</button>
+        </form>
+
+        <p class="mt-3 text-xs text-gray-500">The dates limit interactions, quick tags and the CSV. Project, risk and situation counts show active cases as they are today.</p>
+    </section>
 
     <div class="grid gap-3 sm:grid-cols-2 mb-6">
         <div class="rounded-lg border border-gray-200 bg-white p-4">

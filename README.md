@@ -131,7 +131,7 @@ Generate production secrets with:
 - Consent status and risk rating offer three options each; `Unknown` has been retired.
 - Entering `Date of birth` automatically fills `Age`; age can still be entered manually if DOB is unknown. When DOB is present, the saved age is recalculated from DOB on create and edit.
 - Case detail pages are one-page records with collapsible sections for personal details (first), project and key worker, support provided, follow-ups, history, consent and risk, documents, reporting fields, legacy notes, and activity.
-- `Reports` summarises captured interaction tags and exports CSV.
+- `Reports` summarises captured interaction tags for a chosen date range and exports CSV.
 - `Security` is where any user manages their own two-factor authentication.
 - `Invite Codes`, `Accounts` and the erasure log are visible to admins for access management.
 

@@ -35,6 +35,7 @@ def run_migrations():
         _encrypt_sensitive_case_fields,
         _add_outreach_fields_to_cases,
         _add_kind_to_case_attachments,
+        _backfill_case_situation_history,
     ]
 
     for migration in migrations:
@@ -477,4 +478,22 @@ def _add_kind_to_case_attachments():
     db.session.execute(
         db.text("ALTER TABLE case_attachments ADD COLUMN kind VARCHAR(30)")
     )
+    db.session.commit()
+
+
+def _backfill_case_situation_history():
+    """Record the known situation of cases that have no history yet."""
+    from app.models.case_situation_history import CaseSituationHistory
+
+    CaseSituationHistory.__table__.create(bind=db.session.connection(), checkfirst=True)
+    db.session.execute(db.text("""
+        INSERT INTO case_situation_history (case_id, new_situation, changed_at)
+        SELECT cases.id, cases.current_situation, COALESCE(cases.created_at, CURRENT_TIMESTAMP)
+        FROM cases
+        WHERE TRIM(cases.current_situation) <> ''
+          AND NOT EXISTS (
+              SELECT 1 FROM case_situation_history AS history
+              WHERE history.case_id = cases.id
+          )
+    """))
     db.session.commit()

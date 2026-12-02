@@ -18,6 +18,7 @@ from app.models.case import (
 from app.models.case_attachment import AttachmentKind, CaseAttachment
 from app.models.case_interaction import CaseInteraction, InteractionTag, InteractionTagType
 from app.models.case_note import CaseNote, NoteSource
+from app.models.case_situation_history import CaseSituationHistory
 from app.models.follow_up_task import FollowUpStatus, FollowUpTask
 from app.models.user import User
 from app.repositories.case_repository import CaseRepository
@@ -140,6 +141,14 @@ class CaseService:
             if voice_note_path is None:
                 return None, "Invalid audio file format."
 
+        current_situation = (current_situation or "").strip() or None
+        situation_history = []
+        if current_situation is not None:
+            situation_history.append(CaseSituationHistory(
+                new_situation=current_situation,
+                changed_by_user_id=user_id,
+            ))
+
         case = self.case_repo.create(
             identifier=identifier,
             full_name=full_name or None,
@@ -160,7 +169,8 @@ class CaseService:
             risk_rating=risk_rating,
             risk_notes=risk_notes or None,
             mental_health_notes=mental_health_notes or None,
-            current_situation=current_situation or None,
+            current_situation=current_situation,
+            situation_history=situation_history,
             ethnicity=ethnicity or None,
             ni_number=(ni_number or "").strip().upper() or None,
             location_address=location_address or None,
@@ -321,6 +331,13 @@ class CaseService:
                     new_value=str(value or ""),
                 )
                 updates[field_name] = value
+
+        if "current_situation" in updates:
+            db.session.add(CaseSituationHistory(
+                case_id=case.id,
+                new_situation=updates["current_situation"],
+                changed_by_user_id=user_id,
+            ))
 
         if updates:
             return self.case_repo.update(case, **updates), None

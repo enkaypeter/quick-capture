@@ -1,6 +1,7 @@
 from app.models.user import MfaRecoveryCode, User, UserRole
 from app.models.case import Case
 from app.models.case_note import CaseNote
+from app.models.case_situation_history import CaseSituationHistory
 from app.models.case_action import CaseAction
 from app.models.case_attachment import CaseAttachment
 from app.models.case_interaction import CaseInteraction, InteractionTag
@@ -20,6 +21,7 @@ __all__ = [
     "CaseAttachment",
     "CaseInteraction",
     "CaseNote",
+    "CaseSituationHistory",
     "ErasureLog",
     "FollowUpTask",
     "InteractionTag",

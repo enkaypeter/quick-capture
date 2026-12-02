@@ -114,6 +114,9 @@ class Case(db.Model):
     risk_notes = db.Column(EncryptedText, nullable=True)
     mental_health_notes = db.Column(EncryptedText, nullable=True)
     current_situation = db.Column(db.String(100), nullable=True)
+    situation_history = db.relationship(
+        "CaseSituationHistory", cascade="all, delete-orphan"
+    )
 
     # Metadata
     created_at = db.Column(db.DateTime(timezone=True), default=func.now())

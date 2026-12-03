@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 
 from app.models.case import (
     ETHNICITY_CHOICES,
+    GENDER_CHOICES,
     Case,
     CaseCategory,
     ConsentStatus,
@@ -96,6 +97,7 @@ class CaseService:
             risk_rating=risk_rating,
             project=project,
             ethnicity=ethnicity,
+            gender=gender,
         )
         if error:
             return None, error
@@ -253,6 +255,7 @@ class CaseService:
             risk_rating=risk_rating or None,
             project=project or None,
             ethnicity=ethnicity or None,
+            gender=gender or None,
         )
         if error:
             return None, error
@@ -793,6 +796,7 @@ class CaseService:
         risk_rating: Optional[str] = None,
         project: Optional[str] = None,
         ethnicity: Optional[str] = None,
+        gender: Optional[str] = None,
     ) -> Optional[str]:
         if consent_status and consent_status not in ConsentStatus.CHOICES:
             return "Choose a consent status from the list."
@@ -802,6 +806,8 @@ class CaseService:
             return "Choose a project from the list."
         if ethnicity and ethnicity not in ETHNICITY_CHOICES:
             return "Choose an ethnicity from the list."
+        if gender and gender not in GENDER_CHOICES:
+            return "Choose a gender from the list."
         return None
 
     def _resolve_key_worker(self, key_worker_id) -> Tuple[Optional[int], Optional[str]]:

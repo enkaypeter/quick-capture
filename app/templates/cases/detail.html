@@ -50,7 +50,12 @@
                         <input id="case-age" name="age" type="number" value="{{ case.age or '' }}" placeholder="Auto-filled from DOB" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
                     </label>
                     <label class="text-sm font-medium text-gray-700">Gender
-                        <input name="gender" value="{{ case.gender or '' }}" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                        <select name="gender" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                            <option value="" {% if not case.gender %}selected{% endif %}>Not recorded</option>
+                            {% for choice in genders %}
+                            <option value="{{ choice }}" {% if case.gender == choice %}selected{% endif %}>{{ choice }}</option>
+                            {% endfor %}
+                        </select>
                     </label>
                 </div>
                 <label class="text-sm font-medium text-gray-700">Ethnicity

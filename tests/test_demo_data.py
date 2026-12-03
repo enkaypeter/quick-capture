@@ -4,6 +4,7 @@ import pytest
 
 from app.models.case import (
     ETHNICITY_CHOICES,
+    GENDER_CHOICES,
     Case,
     ConsentStatus,
     Project,
@@ -33,6 +34,8 @@ def test_demo_cases_use_only_current_choices(demo_cases):
         assert case.risk_rating in RiskRating.CHOICES, case.identifier
         if case.ethnicity:
             assert case.ethnicity in ETHNICITY_CHOICES, case.identifier
+        if case.gender:
+            assert case.gender in GENDER_CHOICES, case.identifier
 
 
 def test_demo_cases_cover_every_project_and_have_a_key_worker(demo_cases):
@@ -42,6 +45,7 @@ def test_demo_cases_cover_every_project_and_have_a_key_worker(demo_cases):
 
 def test_demo_cases_exercise_the_new_fields(demo_cases):
     assert any(case.ethnicity for case in demo_cases)
+    assert any(case.gender for case in demo_cases)
     assert any(case.location_address for case in demo_cases)
     assert any(case.ni_number for case in demo_cases)
     assert any(

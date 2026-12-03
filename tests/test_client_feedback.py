@@ -4,7 +4,7 @@ details, consent and risk options, addresses and follow-ups."""
 import io
 
 from app.extensions import db
-from app.models.case import Case
+from app.models.case import GENDER_CHOICES, Case
 from app.models.case_attachment import CaseAttachment
 from app.models.case_note import CaseNote
 from app.models.follow_up_task import FollowUpTask
@@ -186,10 +186,42 @@ def test_invalid_project_and_unknown_choices_are_rejected(client):
         ("project", "nonsense"),
         ("consent_status", "unknown"),
         ("risk_rating", "unknown"),
+        ("gender", "nonsense"),
     ]:
         post_new_case(client, **{field: value})
 
     assert Case.query.count() == 0
+
+
+def test_create_form_offers_a_gender_dropdown_defaulting_to_not_recorded(client):
+    register(client, "worker@example.org")
+
+    page = client.get("/cases/new").get_data(as_text=True)
+    gender = page.split('id="gender"')[1].split("</select>")[0]
+
+    assert 'name="gender"' in page
+    assert gender.count("<option") == len(GENDER_CHOICES) + 1
+    assert gender.index('value="">Not recorded') < gender.index(GENDER_CHOICES[0])
+    assert "selected" not in gender
+    for choice in GENDER_CHOICES:
+        assert f'value="{choice}"' in gender
+
+
+def test_new_case_saves_a_chosen_gender(client):
+    register(client, "person@example.org")
+
+    response = post_new_case(client, gender="Non-binary")
+
+    assert response.status_code == 302
+    assert Case.query.one().gender == "Non-binary"
+
+
+def test_new_case_without_a_gender_is_not_recorded(client):
+    register(client, "worker@example.org")
+
+    post_new_case(client)
+
+    assert Case.query.one().gender is None
 
 
 def test_a_case_can_be_created_from_an_address_alone(client):
@@ -267,6 +299,88 @@ def test_personal_details_can_be_updated_after_creation(client):
     assert case.ni_number == "AB 12 34 56 C"
     assert case.location_address == "Flat 2, Park Road"
     assert case.project == "settled"
+
+
+def edit_case(client, case, **fields):
+    token = csrf_token(client, f"/cases/{case.id}")
+    return client.post(
+        f"/cases/{case.id}/edit", json=fields, headers={"X-CSRFToken": token}
+    )
+
+
+def test_case_detail_offers_a_gender_dropdown_with_not_recorded_selected_by_default(client):
+    register(client, "worker@example.org")
+    post_new_case(client)
+    case = Case.query.one()
+
+    page = client.get(f"/cases/{case.id}").get_data(as_text=True)
+    gender = page.split('name="gender"')[1].split("</select>")[0]
+
+    assert gender.count("<option") == len(GENDER_CHOICES) + 1
+    assert 'value="" selected>Not recorded' in gender
+
+
+def test_case_detail_selects_the_current_gender(client):
+    register(client, "worker@example.org")
+    post_new_case(client, gender="Genderfluid")
+    case = Case.query.one()
+
+    page = client.get(f"/cases/{case.id}").get_data(as_text=True)
+    gender = page.split('name="gender"')[1].split("</select>")[0]
+
+    assert 'value="Genderfluid" selected' in gender
+    assert gender.count("selected") == 1
+
+
+def test_gender_can_be_updated_after_creation(client):
+    register(client, "worker@example.org")
+    post_new_case(client)
+    case = Case.query.one()
+
+    response = edit_case(client, case, gender="Intersex")
+    db.session.refresh(case)
+
+    assert response.status_code == 200
+    assert case.gender == "Intersex"
+
+
+def test_gender_can_be_cleared_back_to_not_recorded(client):
+    register(client, "worker@example.org")
+    post_new_case(client, gender="Male")
+    case = Case.query.one()
+
+    response = edit_case(client, case, gender="")
+    db.session.refresh(case)
+
+    assert response.status_code == 200
+    assert not case.gender
+
+
+def test_invalid_gender_update_is_rejected(client):
+    register(client, "worker@example.org")
+    post_new_case(client, gender="Female")
+    case = Case.query.one()
+
+    response = edit_case(client, case, gender="nonsense")
+    db.session.refresh(case)
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Choose a gender from the list."
+    assert case.gender == "Female"
+
+
+def test_gender_cannot_be_swapped_for_free_text_value(client):
+    register(client, "worker@example.org")
+    post_new_case(client)
+    case = Case.query.one()
+    case.gender = "Male"
+    db.session.commit()
+
+    response = edit_case(client, case, gender="Dude")
+    db.session.refresh(case)
+
+    assert response.status_code == 400
+    assert case.gender == "Male"
 
 
 def test_key_worker_can_be_reallocated_and_is_audited(client):

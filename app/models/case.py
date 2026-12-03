@@ -56,6 +56,21 @@ ETHNICITY_CHOICES = [
     "Prefer not to say",
 ]
 
+GENDER_CHOICES = [
+    "Female",
+    "Male",
+    "Agendered",
+    "Genderfluid",
+    "Genderqueer",
+    "Gender non-conforming",
+    "Intersex",
+    "Non-binary",
+    "Third gender",
+    "Transgender",
+    "Did not ask",
+    "Client did not wish to disclose",
+]
+
 
 class Case(db.Model):
     __tablename__ = "cases"

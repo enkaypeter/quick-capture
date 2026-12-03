@@ -85,7 +85,12 @@
                 </div>
                 <div>
                     <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
-                    <input type="text" id="gender" name="gender" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                    <select id="gender" name="gender" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">Not recorded</option>
+                        {% for choice in genders %}
+                        <option value="{{ choice }}">{{ choice }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div>
                     <label for="ethnicity" class="block text-sm font-medium text-gray-700 mb-1">Ethnicity</label>

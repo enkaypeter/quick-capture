@@ -14,11 +14,23 @@ class CaseCategory:
 
 class Project:
     CORE = "core"
+    # (TODO 2026-12-03 sarah: split settled into settled - hotels, settled - temp accomodation)
+    #Change settled to 'old'
     SETTLED = "settled"
     EU = "eu"
+    SETTLED_HOTELS = "settled-hotels"
+    SETTLED_TEMP = "settled-temp-accomodation"
 
-    CHOICES = [CORE, SETTLED, EU]
-    LABELS = {CORE: "Core", SETTLED: "Settled", EU: "EU"}
+    #Update settled
+    CHOICES = [CORE, SETTLED, EU, SETTLED_HOTELS, SETTLED_TEMP]
+    #Update settled
+    LABELS = {
+        CORE: "Core", 
+        SETTLED: "Settled", 
+        EU: "EU", 
+        SETTLED_HOTELS: "Settled - Hotels", 
+        SETTLED_TEMP: "Settled - Temp accomodation"
+        }
 
 
 class ConsentStatus:

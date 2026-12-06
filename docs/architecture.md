@@ -624,6 +624,7 @@ Detailed rationale for significant decisions is documented in `/docs/adrs/`:
 - [ADR-007: Team-Wide Case Visibility](adrs/007-team-wide-case-visibility.md) — all workers see all cases, and why
 - [ADR-008: Security Controls for Production](adrs/008-security-controls-for-production.md) — the eleven pre-production blockers and how each is closed
 - [ADR-009: Shared Demo Account](adrs/009-shared-demo-account.md) — any-code MFA and a nightly data reset for the demo login
+- [ADR-010: Repository and Deployment Continuity](adrs/010-repository-and-deployment-continuity.md) — fork-based contributions here until deployment can transfer
 
 ## Future Considerations
 

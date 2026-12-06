@@ -27,6 +27,14 @@ Please refer to `docs/architecture.md` for the full system architecture.
 
 > **Docker is for local development only.** The `Dockerfile` and `docker-compose.yml` exist so a developer can run both services with one command. They are not a production deployment and must not be used to host live data. Production requirements are in [docs/operations/deployment.md](docs/operations/deployment.md).
 
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the fork-based workflow, peer review,
+decision-making and definition of done. Coding assistants follow
+[AGENTS.md](AGENTS.md). The
+[temporary repository arrangement](docs/adrs/010-repository-and-deployment-continuity.md)
+preserves the current deployment route while the project prepares to migrate.
+
 ## Documentation
 
 - [MVP status](docs/status.md)

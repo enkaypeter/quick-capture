@@ -342,7 +342,7 @@ def test_gender_choices_are_the_six_agreed_for_the_first_pass():
     ]
 
 
-def make_case_with_legacy_gender(client, value="Dude"):
+def make_case_with_legacy_gender(client, value="LegacyGender"):
     register(client, "worker@example.org")
     post_new_case(client, phone_number="07000 000001")
     case = Case.query.one()
@@ -375,7 +375,7 @@ def test_case_detail_keeps_a_legacy_gender_visible_and_selected(client):
     page = client.get(f"/cases/{case.id}").get_data(as_text=True)
     gender = page.split('name="gender"')[1].split("</select>")[0]
 
-    assert 'value="Dude" selected' in gender
+    assert 'value="LegacyGender" selected' in gender
     assert gender.count("selected") == 1
     assert gender.count("<option") == len(GENDER_CHOICES) + 2
     for choice in GENDER_CHOICES:
@@ -404,7 +404,7 @@ def test_unrelated_personal_details_save_keeps_a_legacy_gender(client):
 
     assert response.status_code == 200
     assert case.phone_number == "07000 000002"
-    assert case.gender == "Dude"
+    assert case.gender == "LegacyGender"
     audit = client.get(f"/cases/{case.id}/audit").get_json()["entries"]
     assert not any(entry["field_name"] == "gender" for entry in audit)
 
@@ -438,7 +438,7 @@ def test_a_different_unlisted_gender_is_still_rejected_over_a_legacy_value(clien
     db.session.refresh(case)
 
     assert response.status_code == 400
-    assert case.gender == "Dude"
+    assert case.gender == "LegacyGender"
 
 
 def test_gender_can_be_updated_after_creation(client):
@@ -485,7 +485,7 @@ def test_gender_cannot_be_swapped_for_free_text_value(client):
     case.gender = "Male"
     db.session.commit()
 
-    response = edit_case(client, case, gender="Dude")
+    response = edit_case(client, case, gender="LegacyGender")
     db.session.refresh(case)
 
     assert response.status_code == 400

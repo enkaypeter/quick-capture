@@ -250,12 +250,15 @@ class CaseService:
         The what3words location, identifier and created_at remain immutable.
         A field passed as None is left unchanged; an empty string clears it.
         """
+        # An unchanged gender is always accepted so a legacy free-text value
+        # survives unrelated saves; only a changed value must be in the list.
+        gender_changed = (gender or "").strip() != (case.gender or "")
         error = self._validate_choices(
             consent_status=consent_status or None,
             risk_rating=risk_rating or None,
             project=project or None,
             ethnicity=ethnicity or None,
-            gender=gender or None,
+            gender=(gender or None) if gender_changed else None,
         )
         if error:
             return None, error

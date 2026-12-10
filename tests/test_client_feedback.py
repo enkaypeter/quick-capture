@@ -322,14 +322,123 @@ def test_case_detail_offers_a_gender_dropdown_with_not_recorded_selected_by_defa
 
 def test_case_detail_selects_the_current_gender(client):
     register(client, "worker@example.org")
-    post_new_case(client, gender="Genderfluid")
+    post_new_case(client, gender="Other")
     case = Case.query.one()
 
     page = client.get(f"/cases/{case.id}").get_data(as_text=True)
     gender = page.split('name="gender"')[1].split("</select>")[0]
 
-    assert 'value="Genderfluid" selected' in gender
+    assert 'value="Other" selected' in gender
     assert gender.count("selected") == 1
+
+
+def test_gender_choices_are_the_six_agreed_for_the_first_pass():
+    assert GENDER_CHOICES == [
+        "Male",
+        "Female",
+        "Non-binary",
+        "Other",
+        "Prefer not to say",
+    ]
+
+
+def make_case_with_legacy_gender(client, value="Dude"):
+    register(client, "worker@example.org")
+    post_new_case(client, phone_number="07000 000001")
+    case = Case.query.one()
+    case.gender = value
+    db.session.commit()
+    return case
+
+
+def personal_details_payload(case, **overrides):
+    """What the Personal details form posts: every field, gender as rendered."""
+    payload = {
+        "full_name": case.full_name or "",
+        "phone_number": case.phone_number or "",
+        "date_of_birth": case.date_of_birth or "",
+        "age": case.age or "",
+        "gender": case.gender or "",
+        "ethnicity": case.ethnicity or "",
+        "physical_description": case.physical_description or "",
+        "other_contact": case.other_contact or "",
+        "ni_number": case.ni_number or "",
+        "location_address": case.location_address or "",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_case_detail_keeps_a_legacy_gender_visible_and_selected(client):
+    case = make_case_with_legacy_gender(client)
+
+    page = client.get(f"/cases/{case.id}").get_data(as_text=True)
+    gender = page.split('name="gender"')[1].split("</select>")[0]
+
+    assert 'value="Dude" selected' in gender
+    assert gender.count("selected") == 1
+    assert gender.count("<option") == len(GENDER_CHOICES) + 2
+    for choice in GENDER_CHOICES:
+        assert f'value="{choice}"' in gender
+
+
+def test_case_detail_adds_no_extra_option_for_a_listed_gender(client):
+    register(client, "worker@example.org")
+    post_new_case(client, gender="Female")
+    case = Case.query.one()
+
+    page = client.get(f"/cases/{case.id}").get_data(as_text=True)
+    gender = page.split('name="gender"')[1].split("</select>")[0]
+
+    assert gender.count("<option") == len(GENDER_CHOICES) + 1
+    assert "existing value" not in gender
+
+
+def test_unrelated_personal_details_save_keeps_a_legacy_gender(client):
+    case = make_case_with_legacy_gender(client)
+
+    response = edit_case(
+        client, case, **personal_details_payload(case, phone_number="07000 000002")
+    )
+    db.session.refresh(case)
+
+    assert response.status_code == 200
+    assert case.phone_number == "07000 000002"
+    assert case.gender == "Dude"
+    audit = client.get(f"/cases/{case.id}/audit").get_json()["entries"]
+    assert not any(entry["field_name"] == "gender" for entry in audit)
+
+
+def test_legacy_gender_changes_when_a_worker_picks_a_listed_option(client):
+    case = make_case_with_legacy_gender(client)
+
+    response = edit_case(client, case, **personal_details_payload(case, gender="Female"))
+    db.session.refresh(case)
+
+    assert response.status_code == 200
+    assert case.gender == "Female"
+    audit = client.get(f"/cases/{case.id}/audit").get_json()["entries"]
+    assert any(entry["field_name"] == "gender" for entry in audit)
+
+
+def test_legacy_gender_is_cleared_only_by_choosing_not_recorded(client):
+    case = make_case_with_legacy_gender(client)
+
+    response = edit_case(client, case, **personal_details_payload(case, gender=""))
+    db.session.refresh(case)
+
+    assert response.status_code == 200
+    assert not case.gender
+
+
+def test_a_different_unlisted_gender_is_still_rejected_over_a_legacy_value(client):
+    case = make_case_with_legacy_gender(client)
+
+    response = edit_case(client, case, gender="Something else")
+    db.session.refresh(case)
+
+    assert response.status_code == 400
+    assert case.gender == "Dude"
 
 
 def test_gender_can_be_updated_after_creation(client):
@@ -337,11 +446,11 @@ def test_gender_can_be_updated_after_creation(client):
     post_new_case(client)
     case = Case.query.one()
 
-    response = edit_case(client, case, gender="Intersex")
+    response = edit_case(client, case, gender="Prefer not to say")
     db.session.refresh(case)
 
     assert response.status_code == 200
-    assert case.gender == "Intersex"
+    assert case.gender == "Prefer not to say"
 
 
 def test_gender_can_be_cleared_back_to_not_recorded(client):

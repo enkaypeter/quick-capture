@@ -52,6 +52,9 @@
                     <label class="text-sm font-medium text-gray-700">Gender
                         <select name="gender" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                             <option value="" {% if not case.gender %}selected{% endif %}>Not recorded</option>
+                            {% if case.gender and case.gender not in genders %}
+                            <option value="{{ case.gender }}" selected>{{ case.gender }} (existing value)</option>
+                            {% endif %}
                             {% for choice in genders %}
                             <option value="{{ choice }}" {% if case.gender == choice %}selected{% endif %}>{{ choice }}</option>
                             {% endfor %}

@@ -57,18 +57,11 @@ ETHNICITY_CHOICES = [
 ]
 
 GENDER_CHOICES = [
-    "Female",
     "Male",
-    "Agendered",
-    "Genderfluid",
-    "Genderqueer",
-    "Gender non-conforming",
-    "Intersex",
+    "Female",
     "Non-binary",
-    "Third gender",
-    "Transgender",
-    "Did not ask",
-    "Client did not wish to disclose",
+    "Other",
+    "Prefer not to say",
 ]
 
 

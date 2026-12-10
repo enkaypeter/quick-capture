@@ -56,6 +56,14 @@ ETHNICITY_CHOICES = [
     "Prefer not to say",
 ]
 
+GENDER_CHOICES = [
+    "Male",
+    "Female",
+    "Non-binary",
+    "Other",
+    "Prefer not to say",
+]
+
 
 class Case(db.Model):
     __tablename__ = "cases"
